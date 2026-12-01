@@ -1,18 +1,13 @@
-import random
 import json
+import random
+from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Iterator
 
 import numpy as np
 
 from src import Metadata
 
-RAW_EXTS = {
-    'sony': '.arw',
-    'nikon': 'nef',
-    'galaxy': 'dng',
-}
 
 @dataclass
 class Sample:
@@ -38,6 +33,9 @@ def extract_metadata(global_meta_obj, local_meta) -> Metadata:
         cm2 = np.array(local_data['ColorMatrix2'])
         fm1 = np.array(local_data['ForwardMatrix1'])
         fm2 = np.array(local_data['ForwardMatrix2'])
+        ab = np.array(local_data['AnalogBalance'])
+        cc = np.array(local_data['CameraCalibration1'])
+        return Metadata(n_illum, illums, cm1, cm2, fm1, fm2, ab, cc)
     else: # gehler-shi
         n_illum = 1
         illums = [local_data['illuminant_color_raw']]
@@ -45,8 +43,7 @@ def extract_metadata(global_meta_obj, local_meta) -> Metadata:
         cm2 = np.array(local_data['cm2'])
         fm1 = np.array(local_data['fm1'])
         fm2 = np.array(local_data['fm2'])
-
-    return Metadata(n_illum, illums, cm1, cm2, fm1, fm2)
+        return Metadata(n_illum, illums, cm1, cm2, fm1, fm2)
 
 def iter_lsmi(datapath: Path, raw_root: Path | None, shuffled = False) -> Iterator[Sample]:
     with open(datapath / f"{datapath.name}_meta.json") as f:
@@ -58,10 +55,7 @@ def iter_lsmi(datapath: Path, raw_root: Path | None, shuffled = False) -> Iterat
         filename = f"Place{i}_{'12' if glob["NumOfLights"] == 2 else '123'}"
         png = datapath / f"Place{i}" / f"{filename}.png"
         meta = extract_metadata(glob, str(png).replace(".png", "_meta.json"))
-        raw_ext = next((value for key, value in RAW_EXTS.items() if key in str(datapath)), None)
-        if raw_ext is None:
-            raise ValueError("Could not infer brand")
-        raw = Path(raw_root) / f"Place{i}" / f"{filename}{raw_ext}" if raw_root else None
+        raw = Path(raw_root) / f"Place{i}" / f"{filename}.arw" if raw_root else None
         yield Sample(png.name, png, meta, datapath, i, raw)
 
 def iter_gehler_shi(datapath: Path, shuffled = False) -> Iterator[Sample]:

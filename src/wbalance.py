@@ -6,8 +6,7 @@ import cv2 as cv
 import numpy as np
 from numpy.typing import ArrayLike
 
-import src.utils as utils
-from src import Metadata
+from src import Metadata, utils
 
 MAX_UINT16 = 65535
 COORDS_RATIO = 0.179

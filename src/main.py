@@ -8,8 +8,7 @@ import cv2 as cv
 import numpy as np
 import torch
 
-import src.utils as utils
-from src import get_project_dir
+from src import get_project_dir, utils
 from src.config import RenderConfig
 from src.datasets import Sample, iter_gehler_shi, iter_lsmi
 from src.interactive_session import run_interactive
@@ -87,7 +86,7 @@ def run(samples: Iterator[Sample], algorithm: WBAlgorithm, cfg: RenderConfig, ou
     shown = []
     for sample, est, png in collect():
         if cfg.backend == "rawpy":
-            final = render_rawpy(sample.raw_path, est)
+            final = render_rawpy(sample.raw_path, est, cfg.space)
         else:
             final = finalize(render_manual(png, est, sample.meta, cfg), cfg)
 

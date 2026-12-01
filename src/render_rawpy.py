@@ -1,13 +1,19 @@
 """
 rawpy postprocessing module to output an image in sRGB space.
 """
-
 import cv2
 import numpy as np
 import rawpy
 
-import src.preprocess as preprocess
+from src import preprocess
+from src.config import OutputSpace
 from src.wbalance import IlluminantEstimate
+
+LITERAL2RAWPY_SPACE = {
+    "raw": rawpy.ColorSpace.raw,
+    "xyz": rawpy.ColorSpace.XYZ,
+    "srgb": rawpy.ColorSpace.sRGB
+}
 
 def _wb_channel(vis: np.ndarray, mask: np.ndarray, black: int, gain):
     """Apply (v - black) * gain + black with clipping to the masked pixels in place."""
@@ -26,7 +32,7 @@ def _apply_wb_mosaic(raw: rawpy.RawPy, illuminant: np.ndarray, black: int, mask_
     illuminant: RGB illuminant colour, either (3) or illuminant map (h,w,3), these are the dataset Light* values and not gains.
     mask_r/mask_b: precomputed boolean masks of red/blue pixels in the visible area;
         must be captured before any postprocess() call, since libraw clobbers
-        its internal color pattern afterwards (raw_colors then reads back garbage).
+        its internal color pattern afterward (raw_colors then reads back garbage).
     sli: slice of the visible area; likewise captured up front, because
         postprocess(half_size=True) rewrites imgdata.sizes in place.
     """
@@ -53,7 +59,7 @@ def _apply_wb_mosaic(raw: rawpy.RawPy, illuminant: np.ndarray, black: int, mask_
 
 
 class RawpyRenderer:
-    def __init__(self, raw_path):
+    def __init__(self, raw_path, space: OutputSpace):
         self.raw = rawpy.imread(str(raw_path))
         self.black = int(min(self.raw.black_level_per_channel))
         # capture geometry and Bayer mask BEFORE any postprocess: libraw
@@ -67,16 +73,19 @@ class RawpyRenderer:
         self.mask_r = colors == 0
         self.mask_b = colors == 2
         self.orig = self.raw.raw_image.copy()  # copy of the original mosaic
+        self.space = LITERAL2RAWPY_SPACE[space]
 
     def _postprocess(self) -> np.ndarray:
+        print(self.space)
         return self.raw.postprocess(
             user_black=self.black,
             user_wb=[1, 1, 1, 1],  # white balance is already applied to the mosaic
             no_auto_bright=True,
             half_size=True,
-            output_color=rawpy.ColorSpace.sRGB,
+            output_color=self.space,
             #gamma=(2.4, 12.92),              # dcraw's setting for the sRGB curve (rawpy's default is BT.709)
-            output_bps=8,
+            gamma=(1,1) if self.space != rawpy.ColorSpace.sRGB else None,
+            output_bps=16 if self.space != rawpy.ColorSpace.sRGB else 8,
         )
 
     def render(self, illuminant) -> np.ndarray:
@@ -96,13 +105,13 @@ class RawpyRenderer:
         self.close()
 
 
-def render_rawpy(raw_path, est: IlluminantEstimate) -> np.ndarray:
+def render_rawpy(raw_path, est: IlluminantEstimate, color_space: OutputSpace) -> np.ndarray:
     """
     White balance on the mosaic (global illuminant or per-pixel map),
     -> libraw demosaic and conversion to sRGB.
     Returns a uint8 BGR image.
     """
-    with RawpyRenderer(str(raw_path)) as r:
+    with RawpyRenderer(str(raw_path), color_space) as r:
         return r.render(est.mixed())
 
 

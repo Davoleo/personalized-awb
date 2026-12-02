@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import numpy as np
@@ -16,3 +16,5 @@ class Metadata:
     color_matrix_2: np.ndarray
     forward_matrix_1: np.ndarray
     forward_matrix_2: np.ndarray
+    analog_balance: np.ndarray = field(default_factory= lambda: np.ones(3))
+    camera_calibration: np.ndarray = field(default_factory= lambda: np.eye(3))

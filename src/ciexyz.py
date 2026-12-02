@@ -8,7 +8,8 @@ from src import Metadata, get_project_dir, utils
 
 STANDARD_A_CCT = 2856
 D65_CCT = 6500
-
+D65 = np.array([0.95047, 1.0, 1.08883])
+D50 = np.array([0.96422, 1.0, 0.82521])
 
 def convert_to_ciexyz(img, meta: Metadata, illuminant: np.ndarray) -> np.ndarray:
     """Converts image colors to be device-independent"""
@@ -16,9 +17,11 @@ def convert_to_ciexyz(img, meta: Metadata, illuminant: np.ndarray) -> np.ndarray
     fm = forward_matrix_for(meta, illuminant)
     row, col, _ = img.shape
 
+    dcraw_matrix = np.linalg.inv(meta.color_matrix_2) @ np.diag(meta.color_matrix_2 @ D65)
+
     # swap color channel flatten all dimensions except for colors
     img = img.transpose(2, 0, 1).reshape(3, row * col)
-    img = fm @ img
+    img = dcraw_matrix @ img
     # recompose image
     img = img.reshape(3, row, col).transpose(1, 2, 0)
     return img
@@ -47,8 +50,9 @@ def approximate_cct(meta: Metadata, illuminant: np.ndarray):
             return cct_white
 
         #print(cct)
+        ab_cc = np.diag(meta.analog_balance) @ meta.camera_calibration
         color_matrix = interpolate_ccm(cct, meta.color_matrix_1, meta.color_matrix_2)
-        color_matrix_inv = np.linalg.inv(color_matrix)
+        color_matrix_inv = np.linalg.inv(ab_cc @ color_matrix)
         xyz = color_matrix_inv @ illuminant
         X, Y, Z = np.asarray(xyz).flatten()
         #print("X Y Z: ", X, Y, Z)

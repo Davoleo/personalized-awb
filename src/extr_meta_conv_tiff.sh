@@ -21,9 +21,8 @@ for img_path in $images; do
   ext/exiftool/exiftool -j -n \
     -IFD0:Make -IFD0:Model -IFD0:UniqueCameraModel -IFD0:Orientation \
     -IFD0:ColorMatrix1 -IFD0:ColorMatrix2 \
-    -IFD0:BaselineExposure -IFD0:LinearResponseLimit \
-    -IFD0:ProfileHueSatMapDims -IFD0:ProfileHueSatMapData1 -IFD0:ProfileHueSatMapData2 \
-    -IFD0:ProfileLookTableDims -IFD0:ProfileLookTableData \
+    -IFD0:BaselineExposure -IFD0:ProfileToneCurve -IFD0:LinearResponseLimit \
+    -IFD0:ProfileDynamicRange -IFD0:ProfileHueSatMapEncoding -IFD0:ProfileLookTableEncoding \
     -IFD0:ProfileName -IFD0:ProfileEmbedPolicy\
     -IFD0:CalibrationIlluminant1 -IFD0:CalibrationIlluminant2 \
     -IFD0:ForwardMatrix1 -IFD0:ForwardMatrix2 \

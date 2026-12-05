@@ -1,5 +1,6 @@
 #!/bin/bash
 DATA_DIR=$1
+REMOVE_ORIG_FILES="true"
 
 if [ "$#" -eq 0 ]; then
   echo "Error: missing data folder parameter"
@@ -49,6 +50,10 @@ for img_path in $images; do
   # -D: Document Mode: colors are not rescaled [totally raw]
   # -T: Output in tiff format
   ext/dcraw -4 -D -T "$img_path"
+
+  if [ $REMOVE_ORIG_FILES = "true" ]; then
+    rm "$img_path"
+  fi
 
   echo -ne "Image processed $img_path"\\r
 

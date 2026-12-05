@@ -5,6 +5,7 @@ import numpy as np
 from numpy.typing import ArrayLike
 
 from src import Metadata, get_project_dir, utils
+from src.hsvmap import apply_hue_sat_map
 
 STANDARD_A_CCT = 2856
 D65_CCT = 6500
@@ -14,24 +15,29 @@ D50 = np.array([0.96422, 1.0, 0.82521])
 def convert_to_ciexyz(img, meta: Metadata, illuminant: np.ndarray) -> np.ndarray:
     """Converts image colors to be device-independent"""
     
-    fm = forward_matrix_for(meta, illuminant)
+    fm, cct = forward_matrix_for(meta, illuminant)
     row, col, _ = img.shape
 
-    dcraw_matrix = np.linalg.inv(meta.color_matrix_2) @ np.diag(meta.color_matrix_2 @ D65)
+    #dcraw_matrix = np.linalg.inv(meta.color_matrix_2) @ np.diag(meta.color_matrix_2 @ D65)
 
     # swap color channel flatten all dimensions except for colors
     img = img.transpose(2, 0, 1).reshape(3, row * col)
-    img = dcraw_matrix @ img
+    img = fm @ img
     # recompose image
     img = img.reshape(3, row, col).transpose(1, 2, 0)
+
+    g = cct_interpolator(cct)
+    img = apply_hue_sat_map(meta, img, g)
+
     return img
 
 
-def forward_matrix_for(meta: Metadata, illuminant: np.ndarray) -> np.ndarray:
+def forward_matrix_for(meta: Metadata, illuminant: np.ndarray) -> tuple[np.ndarray, int]:
     warnings.filterwarnings("error")
     cct = approximate_cct(meta, illuminant)
     warnings.resetwarnings()
-    return interpolate_ccm(cct, m1=meta.forward_matrix_1, m2=meta.forward_matrix_2)
+    fm = interpolate_ccm(cct, m1=meta.forward_matrix_1, m2=meta.forward_matrix_2)
+    return fm, cct
 
 def approximate_cct(meta: Metadata, illuminant: np.ndarray):
     """illuminant: camera-neutral RGB of the light"""
@@ -68,16 +74,20 @@ def approximate_cct(meta: Metadata, illuminant: np.ndarray):
 
 def interpolate_ccm(cct, m1: np.ndarray, m2: np.ndarray) -> np.ndarray:
     """cct is the interpolator temperature value"""
+    g = cct_interpolator(cct)
+
+    # Interpolation of matrices
+    CM = g*m1 + (1-g)*m2
+    return CM
+
+def cct_interpolator(cct):
     num = (1 / cct) - (1 / D65_CCT)
     den = (1 / STANDARD_A_CCT) - (1 / D65_CCT)
     g = num / den   # Ratio of interpolation
 
     # make sure g is between 0-1 [no extrapolation]
     np.clip(g, 0, 1)
-
-    # Interpolation of matrices
-    CM = g*m1 + (1-g)*m2
-    return CM
+    return g
 
 if __name__ == '__main__':
     image_path = get_project_dir() / 'data' / 'Gehler-Shi' / 'IMG_0596_sensorname_Canon5D.png'

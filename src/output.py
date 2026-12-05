@@ -1,11 +1,14 @@
 import colour
-
-from src.config import RenderConfig
 import cv2 as cv
 import numpy as np
 
-def finalize(img: np.ndarray, cfg: RenderConfig) -> np.ndarray:
+from src import Metadata
+from src.config import RenderConfig
+
+
+def finalize(img: np.ndarray, meta: Metadata, cfg: RenderConfig) -> np.ndarray:
     """float render from render_manual -> BGR final image"""
+    img = baseline_exposure(img, meta.baseline_exposure)
     if cfg.space == 'srgb':
         rgb = colour.XYZ_to_sRGB(img)
         out = (np.clip(rgb, 0, 1) * 255 + 0.5).astype(np.uint8)
@@ -24,3 +27,5 @@ def show_samples(images: list[np.ndarray], title="images", cols=4, gamma=None):
     cv.imshow(title, display_gamma(full, gamma) if gamma else full)
     cv.waitKey(0)
 
+def baseline_exposure(xyz, ev):
+    return xyz * 2.0 ** ev

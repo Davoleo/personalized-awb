@@ -7,7 +7,7 @@ from typing import LiteralString
 import cv2 as cv
 import numpy as np
 
-import src.utils as utils
+from src import utils
 
 # Extensions:
 # NEF : Nikon
@@ -24,6 +24,11 @@ class NumpyEncoder(json.JSONEncoder):
         if isinstance(o, np.ndarray):
             return o.tolist()
         return super().default(o)
+
+def parse_hsv_map(data_str: str, dims: tuple[int,int,int]) -> np.ndarray:
+    hue_div, sat_div, val_div = dims
+    arr = np.array(data_str.split(' '), dtype=float)
+    return arr.reshape(val_div, hue_div, sat_div, 3)
 
 def preprocess_metadata(meta, big_maps):
     """Preprocess metadata so that it's compatible with numpy arrays [parse strings]"""
@@ -45,16 +50,20 @@ def preprocess_metadata(meta, big_maps):
     meta1["BlackLevelRepeatDim"] = tuple(int(string) for string in meta1["BlackLevelRepeatDim"].split(' '))
     meta1["BlackLevel"] = np.array(meta1["BlackLevel"].split(' '), dtype=int).reshape(meta1["BlackLevelRepeatDim"])
 
-    meta1["ProfileHueSatMapDims"] = tuple(int(string) for string in meta1["ProfileHueSatMapDims"].split(' '))
-    meta1["ProfileLookTableDims"] = tuple(int(string) for string in meta1["ProfileLookTableDims"].split(' '))
-
     meta1["DefaultScale"] = tuple(int(string) for string in meta1["DefaultScale"].split(' '))
     meta1["DefaultCropOrigin"] = tuple(int(string) for string in meta1["DefaultCropOrigin"].split(' '))
     meta1["DefaultCropSize"] = tuple(int(string) for string in meta1["DefaultCropSize"].split(' '))
 
     meta1["ActiveArea"] = tuple(int(string) for string in meta1["ActiveArea"].split(' '))
     meta1["NoiseProfile"] = np.array(meta1["NoiseProfile"].split(' '), dtype=float)
-    return meta1
+
+    maps1 = big_maps
+    maps1["ProfileHueSatMapDims"] = tuple(int(string) for string in maps1["ProfileHueSatMapDims"].split(' '))
+    maps1["ProfileLookTableDims"] = tuple(int(string) for string in maps1["ProfileLookTableDims"].split(' '))
+    maps1["ProfileHueSatMapData1"] = parse_hsv_map(maps1["ProfileHueSatMapData1"], maps1["ProfileHueSatMapDims"])
+    maps1["ProfileHueSatMapData2"] = parse_hsv_map(maps1["ProfileHueSatMapData2"], maps1["ProfileHueSatMapDims"])
+    maps1["ProfileLookTableData"] = parse_hsv_map(maps1["ProfileLookTableData"], maps1["ProfileLookTableDims"])
+    return meta1, maps1
 
 def crop_valid_area(image: np.ndarray, meta) -> np.ndarray:
     origin = meta['DefaultCropOrigin']
@@ -150,12 +159,13 @@ def main():
         with (open(meta_path, 'r')) as file:
             meta = json.load(file)[0]
 
-        # maps_path = path.replace('.tiff', '_maps.json')
-        # with (open(maps_path, 'r')) as file:
-        #     big_maps = json.load(file)[0]
+        # load MAPS JSON
+        maps_path = path.replace('.tiff', '_maps.json')
+        with (open(maps_path, 'r')) as maps_file:
+            maps = json.load(maps_file)[0]
 
         print("preprocessing metadata...")
-        meta = preprocess_metadata(meta, None)
+        meta, maps = preprocess_metadata(meta, maps)
 
         image = crop_valid_area(image, meta)
 
@@ -186,8 +196,8 @@ def main():
         print("rewriting metadata...")
         with open(str(newpath).replace('.png', '_meta.json'), 'w') as f:
             json.dump(meta, f, cls=NumpyEncoder)
-
-        exit(0)
+        with open(str(newpath).replace('.png', '_maps.json'), 'w') as f:
+            json.dump(maps, f, cls=NumpyEncoder)
 
 #* old rawpy image decoding method 
 # def decode(path, demosaic_alg):

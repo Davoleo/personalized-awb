@@ -88,7 +88,8 @@ def run(samples: Iterator[Sample], algorithm: WBAlgorithm, cfg: RenderConfig, ou
         if cfg.backend == "rawpy":
             final = render_rawpy(sample.raw_path, est, cfg.space)
         else:
-            final = finalize(render_manual(png, est, sample.meta, cfg), cfg)
+            png = render_manual(png, est, sample.meta, cfg)
+            final = finalize(png, sample.meta, cfg)
 
         print(f"done: {sample.name}")
 

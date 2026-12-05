@@ -22,6 +22,10 @@ def extract_metadata(global_meta_obj, local_meta) -> Metadata:
     with open(local_meta, 'r') as l_file:
         local_data = json.load(l_file)
 
+    maps_path = local_meta.replace('_meta.json', '_maps.json')
+    with open(maps_path, 'r') as maps_file:
+        local_maps = json.load(maps_file)
+
     # LSMI
     if global_meta_obj is not None:
         n_illum = global_meta_obj["NumOfLights"]
@@ -35,7 +39,11 @@ def extract_metadata(global_meta_obj, local_meta) -> Metadata:
         fm2 = np.array(local_data['ForwardMatrix2'])
         ab = np.array(local_data['AnalogBalance'])
         cc = np.array(local_data['CameraCalibration1'])
-        return Metadata(n_illum, illums, cm1, cm2, fm1, fm2, ab, cc)
+        hsmapdims = local_maps['ProfileHueSatMapDims']
+        hsmap1 = np.array(local_maps['ProfileHueSatMapData1'])
+        hsmap2 = np.array(local_maps['ProfileHueSatMapData2'])
+        be = local_data['BaselineExposure']
+        return Metadata(n_illum, illums, cm1, cm2, fm1, fm2, ab, cc, hsmapdims, hsmap1, hsmap2, be)
     else: # gehler-shi
         n_illum = 1
         illums = [local_data['illuminant_color_raw']]

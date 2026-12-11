@@ -4,6 +4,7 @@ import colour
 import numpy as np
 from numpy.typing import ArrayLike
 
+import src.wbalance
 from src import Metadata, get_project_dir, utils
 from src.hsvmap import apply_hue_sat_map
 
@@ -71,6 +72,19 @@ def approximate_cct(meta: Metadata, illuminant: np.ndarray):
 
     print("WARN: CCT approximation did not converge -> returning base cct value")
     return cct_white
+
+def cct_to_illuminant(meta: Metadata, cct: float) -> np.ndarray:
+    """Inverse of approximate_cct: camera-space illuminant (G-normalized) that approximates back to `cct`.
+
+    Synthesizes the on-locus Planckian point at `cct` through the camera's color pipeline.
+    """
+    uv = colour.temperature.CCT_to_uv_Robertson1968(np.array([cct, 0.0]))
+    xy = colour.models.UCS_uv_to_xy(uv)
+    XYZ = colour.models.xy_to_XYZ(xy)
+    ab_cc = np.diag(meta.analog_balance) @ meta.camera_calibration
+    cm = interpolate_ccm(cct, meta.color_matrix_1, meta.color_matrix_2)
+    illuminant = ab_cc @ cm @ XYZ
+    return src.wbalance.ill_norm(illuminant)
 
 def interpolate_ccm(cct, m1: np.ndarray, m2: np.ndarray) -> np.ndarray:
     """cct is the interpolator temperature value"""

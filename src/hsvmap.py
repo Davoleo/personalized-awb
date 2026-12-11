@@ -14,6 +14,8 @@ def apply_hue_sat_map(meta: Metadata, img: np.ndarray, g: int) -> np.ndarray:
 
     map1 = meta.hue_sat_map_1
     map2 = meta.hue_sat_map_2
+    if map1.ndim != 4 or map2.ndim != 4:
+        return img  # dataset has no hue/sat profile (e.g. Gehler-Shi): nothing to apply
     hue_sat_map = blend_maps(map1, map2, g)
 
 

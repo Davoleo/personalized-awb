@@ -28,4 +28,4 @@ def show_samples(images: list[np.ndarray], title="images", cols=4, gamma=None):
     cv.waitKey(0)
 
 def baseline_exposure(xyz, ev):
-    return xyz * 2.0 ** ev
+    return xyz if ev is None else xyz * 2.0 ** ev

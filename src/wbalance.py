@@ -54,7 +54,7 @@ def ill2gains(illuminant: np.ndarray) -> np.ndarray:
     """Per-channel gains to neutralise the illuminant, works both for global and local illuminants"""
     return illuminant[..., 1:2] / illuminant
 
-def _norm(c: ArrayLike) -> np.ndarray:
+def ill_norm(c: ArrayLike) -> np.ndarray:
     """Green-based normalization"""
     c = np.asarray(c, dtype=np.float64)
     return c / c[1]
@@ -64,7 +64,7 @@ def estimate_illuminant(algorithm: WBAlgorithm, img: np.ndarray, meta: Metadata,
 
     def normalized(c):
         """returns normalized illuminant estimate array joined on a new axis"""
-        return IlluminantEstimate(np.stack([_norm(c)]))
+        return IlluminantEstimate(np.stack([ill_norm(c)]))
 
     match algorithm:
         case WBAlgorithm.DISABLED:
@@ -92,7 +92,7 @@ def estimate_illuminant(algorithm: WBAlgorithm, img: np.ndarray, meta: Metadata,
             raise NotImplementedError(f"unhandled White Balancing Algorithm: {algorithm}")
 
 def _local_estimate(meta: Metadata, dir_path: Path, place_i: int) -> IlluminantEstimate:
-    colors = np.stack([_norm(L) for L in meta.illuminants[:meta.n_illums]])
+    colors = np.stack([ill_norm(L) for L in meta.illuminants[:meta.n_illums]])
     alpha, valid = compute_alpha_map(dir_path, place_i, meta.n_illums)
     return IlluminantEstimate(colors, alpha, valid)
 

@@ -1,4 +1,5 @@
 import argparse
+import dataclasses
 import os
 from collections.abc import Iterator
 from pathlib import Path
@@ -11,7 +12,7 @@ import torch
 from src import get_project_dir, utils
 from src.config import RenderConfig
 from src.datasets import Sample, iter_gehler_shi, iter_lsmi
-from src.interactive_session import run_interactive
+from src.interactive_session import run_interactive, run_interactive_manual
 from src.output import finalize, show_samples
 from src.render_manual import render_manual
 from src.render_rawpy import render_rawpy
@@ -80,7 +81,11 @@ def run(samples: Iterator[Sample], algorithm: WBAlgorithm, cfg: RenderConfig, ou
             yield sample, est, png
 
     if args.interactive:
-        run_interactive([(sample, est) for sample, est, _ in collect()])
+        collected = list(collect())
+        if cfg.backend == 'manual':
+            run_interactive_manual(collected, cfg)
+        else:
+            run_interactive([(sample, est) for sample, est, _ in collected])
         return
 
     shown = []
@@ -121,8 +126,9 @@ def main():
         parser.error("Gehler-shi has no raw files: the rawpy backend supports LSMI only")
     if gehler and required_illums(algorithm) > 1:
         parser.error(f"Gehler-Shi is a single-illuminant dataset and does not support {args.wbalgorithm} which needs multiple illuminants")
-    if (algorithm == WBAlgorithm.LOCAL_ILLU or cfg.backend == 'manual') and args.interactive:
-        parser.error("--interactive flag is not compatible with local estimate white balancing algorithms or manual backend.")
+    if args.interactive and cfg.backend == 'manual' and cfg.space != 'srgb':
+        print("interactive manual mode always renders sRGB: overriding --space")
+        cfg = dataclasses.replace(cfg, space='srgb')
 
 
     shuffled = args.order == 'shuffled'

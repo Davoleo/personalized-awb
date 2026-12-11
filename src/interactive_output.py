@@ -1,9 +1,11 @@
-import numpy as np
 import cv2 as cv
+import numpy as np
 
 ALPHA, BETA = 0.20, 0.15
 #ALPHA, BETA = 0.25, 0.20
 STEPS = 100 # trackbar resolution
+
+CCT_COUNT = 2 * STEPS + 1      # slider positions 0..CCT_COUNT-1 span [CCT_MIN, CCT_MAX]
 
 def user_gains(t: float, q: float, alpha: float, beta: float) -> np.ndarray:
     """RGB gain offsets based on user input, t and q are sliders centered at (0,0) which means no change"""
@@ -53,6 +55,61 @@ def interactive(samples):
         if key == ord('r'):
             cv.setTrackbarPos("R/B (t)", win, STEPS)
             cv.setTrackbarPos("R&B/G (q)", win, STEPS)
+        elif key in (ord('d'), 39): # d or ->
+            switch(1)
+        elif key in (ord('a'), 37): # a or <-
+            switch(-1)
+
+    cv.destroyAllWindows()
+
+def interactive_cct(samples):
+    """
+    CCT-slider variant of interactive(): one trackbar picks the target correlated colour
+    temperature; frame_fn rebuilds the illuminant from it and renders the corrected image.
+    samples: list of (label: str, init_cct: float, frame_fn)
+    frame_fn(cct: float) -> uint8 BGR image
+    Keys: a / LEFT prev sample, d / RIGHT next sample, r reset slider to init_cct, esc quit
+    """
+    win = "Personalized AWB"
+    cv.namedWindow(win, cv.WINDOW_AUTOSIZE)
+    idx = 0
+
+    def to_cct(pos):
+        return cct_min + (cct_max - cct_min) * pos / (CCT_COUNT - 1)
+
+    def to_pos(cct):
+        return int(np.clip(round((cct - cct_min) / (cct_max - cct_min) * (CCT_COUNT - 1)), 0, CCT_COUNT - 1))
+
+    def refresh(_=None):
+        label, _init_cct, frame_fn = samples[idx]
+        cct = to_cct(cv.getTrackbarPos('CCT (K)', win))
+        cv.setWindowTitle(win, f"{win} - {label} [{idx + 1}/{len(samples)}] @ {round(cct)} K")
+        cv.imshow(win, frame_fn(cct))
+
+    def switch(d):
+        nonlocal idx
+        idx = (idx + d) % len(samples)
+        label, init_cct, _ = samples[idx]
+
+        nonlocal cct_min
+        nonlocal cct_max
+        cct_min = init_cct - 1000
+        cct_max = init_cct + 1000
+        print(f"switching to {label}")
+        cv.setTrackbarPos("CCT (K)", win, to_pos(init_cct)) # fires refresh on new sample
+        refresh()  # make sure we refresh even if trackbar is already in initial position.
+
+    cct0 = samples[0][1]
+    cct_min, cct_max = cct0-1000, cct0+1000
+    cv.createTrackbar('CCT (K)', win, to_pos(cct0), CCT_COUNT, refresh)
+    refresh()
+
+    while True:
+        key = cv.waitKey(30) & 0xFF
+        if key == 27: # esc: quit
+            break
+        if key == ord('r'):
+            cv.setTrackbarPos("CCT (K)", win, to_pos(samples[idx][1]))
         elif key in (ord('d'), 39): # d or ->
             switch(1)
         elif key in (ord('a'), 37): # a or <-

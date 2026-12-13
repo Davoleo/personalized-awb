@@ -13,22 +13,30 @@ D65_CCT = 6500
 D65 = np.array([0.95047, 1.0, 1.08883])
 D50 = np.array([0.96422, 1.0, 0.82521])
 
-def convert_to_ciexyz(img, meta: Metadata, illuminant: np.ndarray) -> np.ndarray:
+def convert_to_ciexyz(img, meta: Metadata, illuminant: np.ndarray, dcraw_like_conversion = False) -> np.ndarray:
     """Converts image colors to be device-independent"""
-    
-    fm, cct = forward_matrix_for(meta, illuminant)
+
     row, col, _ = img.shape
 
-    #dcraw_matrix = np.linalg.inv(meta.color_matrix_2) @ np.diag(meta.color_matrix_2 @ D65)
+    if dcraw_like_conversion:
+        neutral = meta.color_matrix_2 @ D65
+        dcraw_matrix = np.linalg.inv(meta.color_matrix_2) @ np.diag(neutral)
+        # swap color channel flatten all dimensions except for colors
+        img = img.transpose(2, 0, 1).reshape(3, row * col)
+        img = dcraw_matrix @ img
+        # recompose image
+        img = img.reshape(3, row, col).transpose(1, 2, 0)
+    else:
+        fm, cct = forward_matrix_for(meta, illuminant)
 
-    # swap color channel flatten all dimensions except for colors
-    img = img.transpose(2, 0, 1).reshape(3, row * col)
-    img = fm @ img
-    # recompose image
-    img = img.reshape(3, row, col).transpose(1, 2, 0)
+        # swap color channel flatten all dimensions except for colors
+        img = img.transpose(2, 0, 1).reshape(3, row * col)
+        img = fm @ img
+        # recompose image
+        img = img.reshape(3, row, col).transpose(1, 2, 0)
 
-    g = cct_interpolator(cct)
-    img = apply_hue_sat_map(meta, img, g)
+        g = cct_interpolator(cct)
+        img = apply_hue_sat_map(meta, img, g)
 
     return img
 

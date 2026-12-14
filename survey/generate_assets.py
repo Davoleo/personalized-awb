@@ -48,7 +48,7 @@ VARIANTS: list[tuple[str, WBAlgorithm]] = [
     ("illuminant2", WBAlgorithm.ILLUMINANT2),
 ]
 
-CFG = RenderConfig(backend="manual", local_mode="blend", space="srgb", raw_root=None)
+CFG = lambda wb: RenderConfig(backend="manual", local_mode="blend", space="srgb", raw_root=None, wb_algorithm=wb)
 
 
 def _jsonable(x) -> list:
@@ -89,7 +89,7 @@ def generate_sample(sample) -> dict:
     variants = []
     for vid, alg in VARIANTS:
         est = estimate_illuminant(alg, png, meta, sample.dir_path, sample.place_i)
-        out = finalize(render_manual(png, est, meta, CFG), meta, CFG)  # BGR uint8
+        out = finalize(render_manual(png, est, meta, CFG(alg)), meta, CFG(alg))  # BGR uint8
         assert out.shape == (h, w, 3), f"{vid}: unexpected output shape {out.shape}"
         cv.imwrite(str(sdir / f"{vid}.png"), out)
 
@@ -143,7 +143,7 @@ def main() -> None:
     if missing:
         raise SystemExit(f"missing places in dataset: {sorted(missing)}")
 
-    manifest = {"sampl-es": [generate_sample(samples[i]) for i in PLACES]}
+    manifest = {"samples": [generate_sample(samples[i]) for i in PLACES]}
     (ASSETS / "manifest.json").write_text(json.dumps(manifest, indent=2))
     print(f"wrote {ASSETS / 'manifest.json'} ({len(manifest['samples'])} samples)")
 

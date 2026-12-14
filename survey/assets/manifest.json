@@ -2,166 +2,881 @@
   "samples": [
     {
       "id": "Place0000",
+      "width": 1080,
+      "height": 720,
+      "linear": "img/Place0000/linear.f32.bin",
+      "meta": "img/Place0000/meta.json",
+      "maps": "img/Place0000/maps.json",
       "variants": [
         {
           "id": "white_patch",
-          "path": "img/Place0000/white_patch.png"
+          "path": "img/Place0000/white_patch.png",
+          "est_colors": [
+            [
+              0.533678776070253,
+              1.0,
+              0.47673851308893384
+            ]
+          ],
+          "ccts": [
+            3618.831666062705
+          ],
+          "base_ills": [
+            [
+              0.5475701010694642,
+              1.0,
+              0.5260781533399485
+            ]
+          ],
+          "cct0": 3618.831666062705
         },
         {
           "id": "grey_world",
-          "path": "img/Place0000/grey_world.png"
+          "path": "img/Place0000/grey_world.png",
+          "est_colors": [
+            [
+              0.5015087499018458,
+              1.0,
+              0.38939812993535555
+            ]
+          ],
+          "ccts": [
+            3664.5376501575333
+          ],
+          "base_ills": [
+            [
+              0.5424033540785268,
+              1.0,
+              0.5324209323886933
+            ]
+          ],
+          "cct0": 3664.5376501575333
         },
         {
           "id": "illu_map_mean",
-          "path": "img/Place0000/illu_map_mean.png"
+          "path": "img/Place0000/illu_map_mean.png",
+          "est_colors": [
+            [
+              0.4715772569179535,
+              1.0,
+              0.435922235250473
+            ]
+          ],
+          "ccts": [
+            3953.243629946187
+          ],
+          "base_ills": [
+            [
+              0.5135231101556278,
+              1.0,
+              0.5697372019232825
+            ]
+          ],
+          "cct0": 3953.243629946187
         },
         {
           "id": "local_blend",
-          "path": "img/Place0000/local_blend.png"
+          "path": "img/Place0000/local_blend.png",
+          "est_colors": [
+            [
+              0.3407924986163736,
+              1.0,
+              0.7071927285112181
+            ],
+            [
+              0.5322896478718758,
+              1.0,
+              0.3098916668176046
+            ]
+          ],
+          "ccts": [
+            6769.009513409472,
+            3373.533739414337
+          ],
+          "base_ills": [
+            [
+              0.38874758555625,
+              1.0,
+              0.7952064614697085
+            ],
+            [
+              0.5791154604476819,
+              1.0,
+              0.4911247821629295
+            ]
+          ],
+          "cct0": 3953.243629946187,
+          "alpha": "img/Place0000/alpha.f32.bin"
         },
         {
           "id": "gt",
-          "path": "img/Place0000/gt.jpg"
+          "path": "img/Place0000/gt.png",
+          "est_colors": [
+            [
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ccts": [
+            2261.7018344204853
+          ],
+          "base_ills": [
+            [
+              0.8827467194497083,
+              1.0,
+              0.2900436096104957
+            ]
+          ],
+          "cct0": 2261.7018344204853
         },
         {
           "id": "illuminant1",
-          "path": "img/Place0000/illuminant1.png"
+          "path": "img/Place0000/illuminant1.png",
+          "est_colors": [
+            [
+              0.3407924986163736,
+              1.0,
+              0.7071927285112181
+            ]
+          ],
+          "ccts": [
+            6769.009513409472
+          ],
+          "base_ills": [
+            [
+              0.38874758555625,
+              1.0,
+              0.7952064614697085
+            ]
+          ],
+          "cct0": 6769.009513409472
         },
         {
           "id": "illuminant2",
-          "path": "img/Place0000/illuminant2.png"
+          "path": "img/Place0000/illuminant2.png",
+          "est_colors": [
+            [
+              0.5322896478718758,
+              1.0,
+              0.3098916668176046
+            ]
+          ],
+          "ccts": [
+            3373.533739414337
+          ],
+          "base_ills": [
+            [
+              0.5791154604476819,
+              1.0,
+              0.4911247821629295
+            ]
+          ],
+          "cct0": 3373.533739414337
         }
       ]
     },
     {
       "id": "Place0001",
+      "width": 1080,
+      "height": 720,
+      "linear": "img/Place0001/linear.f32.bin",
+      "meta": "img/Place0001/meta.json",
+      "maps": "img/Place0001/maps.json",
       "variants": [
         {
           "id": "white_patch",
-          "path": "img/Place0001/white_patch.png"
+          "path": "img/Place0001/white_patch.png",
+          "est_colors": [
+            [
+              0.5440622152254678,
+              1.0,
+              0.46488308291457153
+            ]
+          ],
+          "ccts": [
+            3534.7624815783774
+          ],
+          "base_ills": [
+            [
+              0.5577628596973445,
+              1.0,
+              0.5149145093554739
+            ]
+          ],
+          "cct0": 3534.7624815783774
         },
         {
           "id": "grey_world",
-          "path": "img/Place0001/grey_world.png"
+          "path": "img/Place0001/grey_world.png",
+          "est_colors": [
+            [
+              0.5138737055625109,
+              1.0,
+              0.34897389329710343
+            ]
+          ],
+          "ccts": [
+            3526.0633310118
+          ],
+          "base_ills": [
+            [
+              0.5588523553875246,
+              1.0,
+              0.5137137953608296
+            ]
+          ],
+          "cct0": 3526.0633310118
         },
         {
           "id": "illu_map_mean",
-          "path": "img/Place0001/illu_map_mean.png"
+          "path": "img/Place0001/illu_map_mean.png",
+          "est_colors": [
+            [
+              0.4947254155368811,
+              1.0,
+              0.38370269183367306
+            ]
+          ],
+          "ccts": [
+            3695.907573830467
+          ],
+          "base_ills": [
+            [
+              0.5390024121539408,
+              1.0,
+              0.536890303778046
+            ]
+          ],
+          "cct0": 3695.907573830467
         },
         {
           "id": "local_blend",
-          "path": "img/Place0001/local_blend.png"
+          "path": "img/Place0001/local_blend.png",
+          "est_colors": [
+            [
+              0.34613737941189415,
+              1.0,
+              0.6933831090624637
+            ],
+            [
+              0.5658295245723979,
+              1.0,
+              0.23591700827718357
+            ]
+          ],
+          "ccts": [
+            6542.199621947569,
+            3133.350236605406
+          ],
+          "base_ills": [
+            [
+              0.393861572503183,
+              1.0,
+              0.7835156536681982
+            ],
+            [
+              0.6172774704965314,
+              1.0,
+              0.45389545933724124
+            ]
+          ],
+          "cct0": 3695.9075738304687,
+          "alpha": "img/Place0001/alpha.f32.bin"
         },
         {
           "id": "gt",
-          "path": "img/Place0001/gt.jpg"
+          "path": "img/Place0001/gt.png",
+          "est_colors": [
+            [
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ccts": [
+            2261.7018344204853
+          ],
+          "base_ills": [
+            [
+              0.8827467194497083,
+              1.0,
+              0.2900436096104957
+            ]
+          ],
+          "cct0": 2261.7018344204853
         },
         {
           "id": "illuminant1",
-          "path": "img/Place0001/illuminant1.png"
+          "path": "img/Place0001/illuminant1.png",
+          "est_colors": [
+            [
+              0.34613737941189415,
+              1.0,
+              0.6933831090624637
+            ]
+          ],
+          "ccts": [
+            6542.199621947569
+          ],
+          "base_ills": [
+            [
+              0.393861572503183,
+              1.0,
+              0.7835156536681982
+            ]
+          ],
+          "cct0": 6542.199621947569
         },
         {
           "id": "illuminant2",
-          "path": "img/Place0001/illuminant2.png"
+          "path": "img/Place0001/illuminant2.png",
+          "est_colors": [
+            [
+              0.5658295245723979,
+              1.0,
+              0.23591700827718357
+            ]
+          ],
+          "ccts": [
+            3133.350236605406
+          ],
+          "base_ills": [
+            [
+              0.6172774704965314,
+              1.0,
+              0.45389545933724124
+            ]
+          ],
+          "cct0": 3133.350236605406
         }
       ]
     },
     {
       "id": "Place0002",
+      "width": 1080,
+      "height": 720,
+      "linear": "img/Place0002/linear.f32.bin",
+      "meta": "img/Place0002/meta.json",
+      "maps": "img/Place0002/maps.json",
       "variants": [
         {
           "id": "white_patch",
-          "path": "img/Place0002/white_patch.png"
+          "path": "img/Place0002/white_patch.png",
+          "est_colors": [
+            [
+              0.4085573526229713,
+              1.0,
+              0.6652986411311135
+            ]
+          ],
+          "ccts": [
+            5395.096896778853
+          ],
+          "base_ills": [
+            [
+              0.42856294894761515,
+              1.0,
+              0.7105230832944093
+            ]
+          ],
+          "cct0": 5395.096896778853
         },
         {
           "id": "grey_world",
-          "path": "img/Place0002/grey_world.png"
+          "path": "img/Place0002/grey_world.png",
+          "est_colors": [
+            [
+              0.5098176330606602,
+              1.0,
+              0.7050810471260663
+            ]
+          ],
+          "ccts": [
+            4391.050210064515
+          ],
+          "base_ills": [
+            [
+              0.4795301644828264,
+              1.0,
+              0.6196351492428325
+            ]
+          ],
+          "cct0": 4391.050210064515
         },
         {
           "id": "illu_map_mean",
-          "path": "img/Place0002/illu_map_mean.png"
+          "path": "img/Place0002/illu_map_mean.png",
+          "est_colors": [
+            [
+              0.6964677572250366,
+              1.0,
+              0.5323962569236755
+            ]
+          ],
+          "ccts": [
+            2872.1315395645756
+          ],
+          "base_ills": [
+            [
+              0.670317320305923,
+              1.0,
+              0.40919777687689785
+            ]
+          ],
+          "cct0": 2872.1315395645756
         },
         {
           "id": "local_blend",
-          "path": "img/Place0002/local_blend.png"
+          "path": "img/Place0002/local_blend.png",
+          "est_colors": [
+            [
+              0.526136750888467,
+              1.0,
+              0.5321886714376126
+            ],
+            [
+              2.157801489372646,
+              1.0,
+              0.5594348842392827
+            ]
+          ],
+          "ccts": [
+            3774.9640035379434,
+            1666.6666666666667
+          ],
+          "base_ills": [
+            [
+              0.5307322874996354,
+              1.0,
+              0.5476756155452257
+            ],
+            [
+              1.4572558262449489,
+              1.0,
+              0.1439299329439254
+            ]
+          ],
+          "cct0": 2872.1315395645756,
+          "alpha": "img/Place0002/alpha.f32.bin"
         },
         {
           "id": "gt",
-          "path": "img/Place0002/gt.jpg"
+          "path": "img/Place0002/gt.png",
+          "est_colors": [
+            [
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ccts": [
+            2261.7018344204853
+          ],
+          "base_ills": [
+            [
+              0.8827467194497083,
+              1.0,
+              0.2900436096104957
+            ]
+          ],
+          "cct0": 2261.7018344204853
         },
         {
           "id": "illuminant1",
-          "path": "img/Place0002/illuminant1.png"
+          "path": "img/Place0002/illuminant1.png",
+          "est_colors": [
+            [
+              0.526136750888467,
+              1.0,
+              0.5321886714376126
+            ]
+          ],
+          "ccts": [
+            3774.9640035379434
+          ],
+          "base_ills": [
+            [
+              0.5307322874996354,
+              1.0,
+              0.5476756155452257
+            ]
+          ],
+          "cct0": 3774.9640035379434
         },
         {
           "id": "illuminant2",
-          "path": "img/Place0002/illuminant2.png"
+          "path": "img/Place0002/illuminant2.png",
+          "est_colors": [
+            [
+              2.157801489372646,
+              1.0,
+              0.5594348842392827
+            ]
+          ],
+          "ccts": [
+            1666.6666666666667
+          ],
+          "base_ills": [
+            [
+              1.4572558262449489,
+              1.0,
+              0.1439299329439254
+            ]
+          ],
+          "cct0": 1666.6666666666667
         }
       ]
     },
     {
       "id": "Place0003",
+      "width": 1080,
+      "height": 720,
+      "linear": "img/Place0003/linear.f32.bin",
+      "meta": "img/Place0003/meta.json",
+      "maps": "img/Place0003/maps.json",
       "variants": [
         {
           "id": "white_patch",
-          "path": "img/Place0003/white_patch.png"
+          "path": "img/Place0003/white_patch.png",
+          "est_colors": [
+            [
+              0.7478039208198536,
+              1.0,
+              0.6477755846118525
+            ]
+          ],
+          "ccts": [
+            2769.952725220737
+          ],
+          "base_ills": [
+            [
+              0.6955555667798572,
+              1.0,
+              0.39131364594191953
+            ]
+          ],
+          "cct0": 2769.952725220737
         },
         {
           "id": "grey_world",
-          "path": "img/Place0003/grey_world.png"
+          "path": "img/Place0003/grey_world.png",
+          "est_colors": [
+            [
+              0.7287796984932369,
+              1.0,
+              0.6244467430464455
+            ]
+          ],
+          "ccts": [
+            2822.559078996228
+          ],
+          "base_ills": [
+            [
+              0.6821936341568247,
+              1.0,
+              0.4005523354945713
+            ]
+          ],
+          "cct0": 2822.559078996228
         },
         {
           "id": "illu_map_mean",
-          "path": "img/Place0003/illu_map_mean.png"
+          "path": "img/Place0003/illu_map_mean.png",
+          "est_colors": [
+            [
+              0.5989812612533569,
+              1.0,
+              0.7242735624313354
+            ]
+          ],
+          "ccts": [
+            3651.529330360969
+          ],
+          "base_ills": [
+            [
+              0.5438343527087297,
+              1.0,
+              0.5305344681955387
+            ]
+          ],
+          "cct0": 3651.529330360969
         },
         {
           "id": "local_blend",
-          "path": "img/Place0003/local_blend.png"
+          "path": "img/Place0003/local_blend.png",
+          "est_colors": [
+            [
+              0.375336139747249,
+              1.0,
+              0.7503442852984747
+            ],
+            [
+              2.124962742175857,
+              1.0,
+              0.5370342771982116
+            ]
+          ],
+          "ccts": [
+            6560.092908407542,
+            1666.6666666666667
+          ],
+          "base_ills": [
+            [
+              0.39342751381675944,
+              1.0,
+              0.7844342430304478
+            ],
+            [
+              1.4572558262449489,
+              1.0,
+              0.1439299329439254
+            ]
+          ],
+          "cct0": 3651.529330360969,
+          "alpha": "img/Place0003/alpha.f32.bin"
         },
         {
           "id": "gt",
-          "path": "img/Place0003/gt.jpg"
+          "path": "img/Place0003/gt.png",
+          "est_colors": [
+            [
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ccts": [
+            2261.7018344204853
+          ],
+          "base_ills": [
+            [
+              0.8827467194497083,
+              1.0,
+              0.2900436096104957
+            ]
+          ],
+          "cct0": 2261.7018344204853
         },
         {
           "id": "illuminant1",
-          "path": "img/Place0003/illuminant1.png"
+          "path": "img/Place0003/illuminant1.png",
+          "est_colors": [
+            [
+              0.375336139747249,
+              1.0,
+              0.7503442852984747
+            ]
+          ],
+          "ccts": [
+            6560.092908407542
+          ],
+          "base_ills": [
+            [
+              0.39342751381675944,
+              1.0,
+              0.7844342430304478
+            ]
+          ],
+          "cct0": 6560.092908407542
         },
         {
           "id": "illuminant2",
-          "path": "img/Place0003/illuminant2.png"
+          "path": "img/Place0003/illuminant2.png",
+          "est_colors": [
+            [
+              2.124962742175857,
+              1.0,
+              0.5370342771982116
+            ]
+          ],
+          "ccts": [
+            1666.6666666666667
+          ],
+          "base_ills": [
+            [
+              1.4572558262449489,
+              1.0,
+              0.1439299329439254
+            ]
+          ],
+          "cct0": 1666.6666666666667
         }
       ]
     },
     {
       "id": "Place0004",
+      "width": 1080,
+      "height": 720,
+      "linear": "img/Place0004/linear.f32.bin",
+      "meta": "img/Place0004/meta.json",
+      "maps": "img/Place0004/maps.json",
       "variants": [
         {
           "id": "white_patch",
-          "path": "img/Place0004/white_patch.png"
+          "path": "img/Place0004/white_patch.png",
+          "est_colors": [
+            [
+              0.812669016943987,
+              1.0,
+              0.6350907795086446
+            ]
+          ],
+          "ccts": [
+            2554.6161522244997
+          ],
+          "base_ills": [
+            [
+              0.7597199368901072,
+              1.0,
+              0.3503984728526283
+            ]
+          ],
+          "cct0": 2554.6161522244997
         },
         {
           "id": "grey_world",
-          "path": "img/Place0004/grey_world.png"
+          "path": "img/Place0004/grey_world.png",
+          "est_colors": [
+            [
+              0.8196023257031209,
+              1.0,
+              0.6122654647144724
+            ]
+          ],
+          "ccts": [
+            2523.782035613759
+          ],
+          "base_ills": [
+            [
+              0.770398313960164,
+              1.0,
+              0.3440543380644955
+            ]
+          ],
+          "cct0": 2523.782035613759
         },
         {
           "id": "illu_map_mean",
-          "path": "img/Place0004/illu_map_mean.png"
+          "path": "img/Place0004/illu_map_mean.png",
+          "est_colors": [
+            [
+              0.7118695974349976,
+              1.0,
+              0.6673832535743713
+            ]
+          ],
+          "ccts": [
+            2927.26920771124
+          ],
+          "base_ills": [
+            [
+              0.6579463122445431,
+              1.0,
+              0.41936606582230906
+            ]
+          ],
+          "cct0": 2927.26920771124
         },
         {
           "id": "local_blend",
-          "path": "img/Place0004/local_blend.png"
+          "path": "img/Place0004/local_blend.png",
+          "est_colors": [
+            [
+              0.4082529098382956,
+              1.0,
+              0.688289910417048
+            ],
+            [
+              2.0358245830759727,
+              1.0,
+              0.5757352591818311
+            ]
+          ],
+          "ccts": [
+            5539.20293374785,
+            1666.6666666666667
+          ],
+          "base_ills": [
+            [
+              0.4231183959209288,
+              1.0,
+              0.7210266435668381
+            ],
+            [
+              1.4572558262449489,
+              1.0,
+              0.1439299329439254
+            ]
+          ],
+          "cct0": 2927.26920771124,
+          "alpha": "img/Place0004/alpha.f32.bin"
         },
         {
           "id": "gt",
-          "path": "img/Place0004/gt.jpg"
+          "path": "img/Place0004/gt.png",
+          "est_colors": [
+            [
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ccts": [
+            2261.7018344204853
+          ],
+          "base_ills": [
+            [
+              0.8827467194497083,
+              1.0,
+              0.2900436096104957
+            ]
+          ],
+          "cct0": 2261.7018344204853
         },
         {
           "id": "illuminant1",
-          "path": "img/Place0004/illuminant1.png"
+          "path": "img/Place0004/illuminant1.png",
+          "est_colors": [
+            [
+              0.4082529098382956,
+              1.0,
+              0.688289910417048
+            ]
+          ],
+          "ccts": [
+            5539.20293374785
+          ],
+          "base_ills": [
+            [
+              0.4231183959209288,
+              1.0,
+              0.7210266435668381
+            ]
+          ],
+          "cct0": 5539.20293374785
         },
         {
           "id": "illuminant2",
-          "path": "img/Place0004/illuminant2.png"
+          "path": "img/Place0004/illuminant2.png",
+          "est_colors": [
+            [
+              2.0358245830759727,
+              1.0,
+              0.5757352591818311
+            ]
+          ],
+          "ccts": [
+            1666.6666666666667
+          ],
+          "base_ills": [
+            [
+              1.4572558262449489,
+              1.0,
+              0.1439299329439254
+            ]
+          ],
+          "cct0": 1666.6666666666667
         }
       ]
     }

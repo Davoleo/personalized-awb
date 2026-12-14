@@ -18,6 +18,9 @@ data
 # survey db
 survey/backend/survey.sqlite
 
+# survey assets images
+survey/assets/img
+
 # external libraries, executables and code
 ext/
 

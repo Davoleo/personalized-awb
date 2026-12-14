@@ -3,11 +3,23 @@ from typing import Literal
 import numpy as np
 
 from src import Metadata
-from src.ciexyz import convert_to_ciexyz
+from src.ciexyz import D65, convert_to_ciexyz
 from src.config import RenderConfig
-from src.wbalance import IlluminantEstimate, ill2gains
+from src.wbalance import IlluminantEstimate, WBAlgorithm, ill2gains
 
 Space = Literal["camera", "xyz_d50", "xyz_libraw", "srgb_linear"]
+
+def reference_gains(meta: Metadata) -> np.ndarray:
+    """Camera Response to a perfect"""
+    neutral = meta.color_matrix_2 @ D65
+    return neutral[1] / neutral
+
+def desaturate_clipped(raw_img, wb_img, sat=0.95):
+    """raw_img: linear, pre-gain. Pixels with any channel near saturation fade to grey."""
+    peak = raw_img.max(axis=2)
+    w = np.clip((peak - sat) / (1.0 - sat), 0.0, 1.0)     # 0 = fine, 1 = fully clipped
+    grey = wb_img.min(axis=2, keepdims=True)              # darkest channel as neutral level
+    return wb_img * (1 - w[..., None]) + grey * w[..., None]
 
 def render_manual(x: np.ndarray, est: IlluminantEstimate, meta: Metadata, cfg: RenderConfig) -> np.ndarray:
     """
@@ -17,10 +29,20 @@ def render_manual(x: np.ndarray, est: IlluminantEstimate, meta: Metadata, cfg: R
 
     to_xyz = cfg.space != "raw"
 
+    raw = x.copy()
+
     # global estimate: balance with single illuminant then optionally convert.
     if not est.is_local:
         illuminant = est.colors[0]
         balanced = x * ill2gains(illuminant)
+        # in case wbalance is no-op use dcraw-like conversion to ciexyz
+        if cfg.wb_algorithm == WBAlgorithm.DISABLED:
+            # apply D65 reference gains to avoid green overall green cast
+            gains = reference_gains(meta)
+            #gains = gains / gains.max()
+            balanced = balanced * gains
+            balanced = desaturate_clipped(raw, balanced)
+            return convert_to_ciexyz(balanced, meta, illuminant, dcraw_like_conversion=True)
         return convert_to_ciexyz(balanced, meta, illuminant) if to_xyz else balanced
 
     # local estimate - one term per light weighted by that light's alpha map

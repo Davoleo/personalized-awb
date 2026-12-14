@@ -59,6 +59,26 @@ def ill_norm(c: ArrayLike) -> np.ndarray:
     c = np.asarray(c, dtype=np.float64)
     return c / c[1]
 
+
+# noinspection incorrect-docstring
+def white_patch_gains(img: np.ndarray, sat=0.95, dark=0.02, percentile=99.0):
+    """
+    White patch gains percentile-based
+    :param img: linear, pre-gain, values in [0,1]
+    :return: gains with the largest gain = 1
+    """
+    peak = img.max(axis=2)
+    brightness = img.mean(axis=2)
+    valid = (peak < sat) & (brightness > dark)
+
+    pixels = img[valid]
+    if pixels.shape[0] < 1000:
+        pixels = img.reshape(-1,3)
+
+    estimate = np.percentile(pixels, percentile, axis=0) # per channel
+    print(estimate)
+    return estimate
+
 def estimate_illuminant(algorithm: WBAlgorithm, img: np.ndarray, meta: Metadata, dir_path, place_i) -> IlluminantEstimate:
     """img: float32 RGB image not white-balanced"""
 
@@ -70,7 +90,7 @@ def estimate_illuminant(algorithm: WBAlgorithm, img: np.ndarray, meta: Metadata,
         case WBAlgorithm.DISABLED:
             return IlluminantEstimate(np.ones((1,3)))
         case WBAlgorithm.WHITE_PATCH:
-            return normalized(img.max(axis=(0,1)))
+            return normalized(white_patch_gains(img, sat=0.95, dark=0.02, percentile=99.0))
         case WBAlgorithm.GREY_WORLD:
             return normalized(img.mean(axis=(0,1)))
         case WBAlgorithm.ILLUMINANT1 | WBAlgorithm.ILLUMINANT2 | WBAlgorithm.ILLUMINANT3:

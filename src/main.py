@@ -4,36 +4,22 @@ import os
 from collections.abc import Iterator
 from pathlib import Path
 
-import colour
 import cv2 as cv
 import numpy as np
 import torch
 
 from src import get_project_dir, utils
-from src.config import RenderConfig
+from src.config import WB_ALGORITHMS, RenderConfig
 from src.datasets import Sample, iter_gehler_shi, iter_lsmi
 from src.interactive_session import run_interactive, run_interactive_manual
 from src.output import finalize, show_samples
 from src.render_manual import render_manual
 from src.render_rawpy import render_rawpy
-from src.wbalance import WBAlgorithm, estimate_illuminant, required_illums
-
-WB_ALGORITHMS = {
-    'noop': WBAlgorithm.DISABLED,
-    'white_patch': WBAlgorithm.WHITE_PATCH,
-    'grey_world': WBAlgorithm.GREY_WORLD,
-    'illuminant1': WBAlgorithm.ILLUMINANT1,
-    'illuminant2': WBAlgorithm.ILLUMINANT2,
-    'illuminant3': WBAlgorithm.ILLUMINANT3,
-    'illu_map_mean': WBAlgorithm.ILLU_MAP_MEAN,
-    'illu_map_wmean': WBAlgorithm.ILLU_MAP_W_MEAN,
-    'local_illu': WBAlgorithm.LOCAL_ILLU
-}
+from src.wbalance import estimate_illuminant, required_illums
 
 MAX_UINT16 = 65535
 MAX_UINT8 = 255
 
-D50 = colour.CCS_ILLUMINANTS["CIE 1931 2 Degree Standard Observer"]["D50"]
 SONY_N_PLACES = 1317
 
 def build_parser() -> argparse.ArgumentParser:
@@ -59,8 +45,8 @@ def get_device() -> str:
 
 
 # noinspection D
-def run(samples: Iterator[Sample], algorithm: WBAlgorithm, cfg: RenderConfig, out_dir: Path, args):
-    need = required_illums(algorithm)
+def run(samples: Iterator[Sample], cfg: RenderConfig, out_dir: Path, args):
+    need = required_illums(cfg.wb_algorithm)
 
     def collect():
         """Yield (sample, est, png) for every processable sample."""
@@ -76,7 +62,7 @@ def run(samples: Iterator[Sample], algorithm: WBAlgorithm, cfg: RenderConfig, ou
                 continue
 
             png = utils.load_linear_rgb(sample.png_path)
-            est = estimate_illuminant(algorithm, png, sample.meta, sample.dir_path, sample.place_i)
+            est = estimate_illuminant(cfg.wb_algorithm, png, sample.meta, sample.dir_path, sample.place_i)
             done += 1
             yield sample, est, png
 
@@ -117,14 +103,13 @@ def main():
         parser.error(str(e))
 
     get_device()
-    algorithm = WB_ALGORITHMS[args.wbalgorithm]
     proj_dir = get_project_dir()
     datapath = proj_dir / 'data' / args.input
     gehler = args.input == "Gehler-Shi"
 
     if gehler and cfg.backend == "rawpy":
         parser.error("Gehler-shi has no raw files: the rawpy backend supports LSMI only")
-    if gehler and required_illums(algorithm) > 1:
+    if gehler and required_illums(cfg.wb_algorithm) > 1:
         parser.error(f"Gehler-Shi is a single-illuminant dataset and does not support {args.wbalgorithm} which needs multiple illuminants")
     if args.interactive and cfg.backend == 'manual' and cfg.space != 'srgb':
         print("interactive manual mode always renders sRGB: overriding --space")
@@ -138,7 +123,7 @@ def main():
     if not args.dry_run and not args.interactive:
         out_dir.mkdir(parents=True, exist_ok=True)
 
-    run(samples, algorithm, cfg, out_dir, args)
+    run(samples, cfg, out_dir, args)
 
 
 def hello_cv():

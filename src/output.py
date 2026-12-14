@@ -4,13 +4,20 @@ import numpy as np
 
 from src import Metadata
 from src.config import RenderConfig
+from src.wbalance import WBAlgorithm
 
+D50 = colour.CCS_ILLUMINANTS["CIE 1931 2 Degree Standard Observer"]["D50"]
+D65 = colour.CCS_ILLUMINANTS["CIE 1931 2 Degree Standard Observer"]["D65"]
 
 def finalize(img: np.ndarray, meta: Metadata, cfg: RenderConfig) -> np.ndarray:
     """float render from render_manual -> BGR final image"""
+
     img = baseline_exposure(img, meta.baseline_exposure)
     if cfg.space == 'srgb':
-        rgb = colour.XYZ_to_sRGB(img)
+        if cfg.wb_algorithm == WBAlgorithm.DISABLED:
+            rgb = colour.XYZ_to_sRGB(img, illuminant=D50, chromatic_adaptation_transform="Bradford")
+        else:
+            rgb = colour.XYZ_to_sRGB(img)
         out = (np.clip(rgb, 0, 1) * 255 + 0.5).astype(np.uint8)
     else:
         out = (np.clip(img, 0, 1) * 65535 + 0.5).astype(np.uint16)

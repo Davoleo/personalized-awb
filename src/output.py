@@ -15,9 +15,9 @@ def finalize(img: np.ndarray, meta: Metadata, cfg: RenderConfig) -> np.ndarray:
     img = baseline_exposure(img, meta.baseline_exposure)
     if cfg.space == 'srgb':
         if cfg.wb_algorithm == WBAlgorithm.DISABLED:
-            rgb = colour.XYZ_to_sRGB(img, illuminant=D50, chromatic_adaptation_transform="Bradford")
-        else:
             rgb = colour.XYZ_to_sRGB(img)
+        else:
+            rgb = colour.XYZ_to_sRGB(img, illuminant=D50, chromatic_adaptation_transform="Bradford")
         out = (np.clip(rgb, 0, 1) * 255 + 0.5).astype(np.uint8)
     else:
         out = (np.clip(img, 0, 1) * 65535 + 0.5).astype(np.uint16)

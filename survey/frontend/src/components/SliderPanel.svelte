@@ -1,12 +1,10 @@
 <script>
     import { t } from '../i18n/i18n.svelte.js'
 
-    //TODO apply sliders to the image
-    let { valueT = $bindable(0), valueQ = $bindable(0), disabled = false } = $props()
+    let { valueCct = $bindable(0), min, max, resetCct, disabled = false } = $props()
 
     function reset() {
-        valueT = 0;
-        valueQ = 0;
+        valueCct = resetCct;
     }
 </script>
 
@@ -14,15 +12,12 @@
     <p class="title">{t('slider.title')}</p>
 
     <label>
-        <span>{t('slider.t.left')}</span>
-        <input type="range" min="-1" max="1" step="0.01" bind:value={valueT} {disabled} />
-        <span>{t('slider.t.right')}</span>
+        <span>{t('slider.cct.left')}</span>
+        <input type="range" min={min} max={max} step="20" bind:value={valueCct} {disabled} />
+        <span>{t('slider.cct.right')}</span>
     </label>
-    <label>
-        <span>{t('slider.q.left')}</span>
-        <input type="range" min="-1" max="1" step="0.01" bind:value={valueQ} {disabled} />
-        <span>{t('slider.q.right')}</span>
-    </label>
+
+    <p class="readout">{t('slider.cct.value', { cct: Math.round(valueCct) })}</p>
 
     <button type="button" onclick={reset} {disabled}>{t('slider.reset')}</button>
 </div>
@@ -30,6 +25,7 @@
 <style>
     .sliders { margin: 1rem 0; }
     .title { font-weight: 600; margin: 0 0 0.5rem;}
+    .readout { text-align: center; margin: 0 0 0.5rem; font-variant-numeric: tabular-nums; }
     label {
         display: flex;
         align-items: center;
@@ -47,4 +43,3 @@
         label span:last-child {text-align: left;}
     }
 </style>
-

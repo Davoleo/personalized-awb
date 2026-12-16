@@ -46,7 +46,15 @@ export function loadSample(sample, variant) {
         metaUrl: assetUrl(sample.meta),
         mapsUrl: assetUrl(sample.maps),
         alphaUrl: variant.alpha ? assetUrl(variant.alpha) : null,
-        variant,
+        // `variant` comes from $state(manifest), i.e. a deeply-reactive proxy, which
+        // postMessage cannot structured-clone — rebuild the plain fields the worker needs.
+        variant: {
+            id: variant.id,
+            est_colors: variant.est_colors.map((c) => Array.from(c)),
+            ccts: Array.from(variant.ccts),
+            base_ills: variant.base_ills.map((c) => Array.from(c)),
+            cct0: variant.cct0,
+        },
     });
     return t;
 }

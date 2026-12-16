@@ -139,7 +139,7 @@ export function renderLocal({ meta, hsm, linear, colors, ccts, baseIlls, cct0, a
     const hsv = [0, 0, 0];
 
     for (let k = 0; k < K; k++) {
-        const cctTarget = clamp(1e6 / (1e6 / ccts[k] + dm), 2000, 15000);
+        const cctTarget = clamp(1e6 / (1e6 / ccts[k] + dm), 2000, 10000);
         const targetIll = cctToIlluminant(meta, cctTarget);
         const baseIll = baseIlls[k];
         const color = colors[k];

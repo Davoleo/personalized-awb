@@ -1,6 +1,7 @@
 {
   "app.title": "Image White Balancing Survey",
   "common.leading": "Loading...",
+  "common.rendering": "Rendering...",
   "landing.heading": "Welcome",
   "landing.intro": "You will see several versions of the same photo, that are balanced differently. For each photo we ask which version you prefer. There are no right or wrong answers. Your responses are saved anonymously.",
   "landing.tips": "For the best results, use a computer or tablet screen and turn off any night mode or blue-light filter.",
@@ -11,14 +12,13 @@
   "trial.confirm.asis": "Confirm",
   "trial.confirm.adjusted": "Confirm with my adjustments.",
   "question": "Which image looks best to you?",
-  "question.hint": "Pick the one you like the most, optionally adjusting sliders to better match your ideal result.",
+  "question.hint": "Pick the one you like the most, optionally adjusting the colour temperature to better match your ideal result.",
   "grid.option": "Option {label}",
-  "slider.title": "If your pick isn't quite right you can adjust it with the sliders.",
-  "slider.t.left": "Cooler",
-  "slider.t.right": "Warmer",
-  "slider.q.left": "Greener",
-  "slider.q.right": "More magenta",
-  "slider.reset": "Reset sliders",
+  "slider.title": "If your pick isn't quite right you can adjust the colour temperature.",
+  "slider.cct.left": "Cooler",
+  "slider.cct.right": "Warmer",
+  "slider.cct.value": "{cct} K",
+  "slider.reset": "Reset slider",
   "done.heading": "Thank you!",
   "done.body": "Your answers have been saved. You can close this page now."
 }

@@ -1,6 +1,7 @@
 {
   "app.title": "Sondaggio sul bilanciamento del bianco delle immagini",
   "common.leading": "Caricamento...",
+  "common.rendering": "Elaborazione...",
   "landing.heading": "Benvenuti",
   "landing.intro": "In seguito, vedrai diverse versioni della stessa foto, bilanciate in modo diverso, per ogni foto verrà chiesto di esprimere una preferenza soggettiva tra le diverse varianti. Non ci sono risposte giuste o sbagliate. Le risposte sono raccolte in forma anonima.",
   "landing.tips": "Per una migliore visualizzazione del sondaggio in questione si consiglia l'utilizzo dello schermo di un computer o di un tablet disattivando qualsiasi filtro applicato [es: modalità notte o filtro luce blu].",
@@ -11,14 +12,13 @@
   "trial.confirm.asis": "Conferma",
   "trial.confirm.adjusted": "Conferma con aggiustamenti.",
   "question": "Quale immagine ti sembra la migliore?",
-  "question.hint": "Scegli quella che preferisci, opzionalmente aggiustando i parametri per ottenere il risultato desiderato, se nessun'altra opzione è allineata con esso.",
+  "question.hint": "Scegli quella che preferisci, opzionalmente aggiustando la temperatura colore per ottenere il risultato desiderato, se nessun'altra opzione è allineata con esso.",
   "grid.option": "Opzione {label}",
-  "slider.title": "Se non sei soddisfatto completamente della tua scelta, puoi regolarla con i seguenti controlli.",
-  "slider.t.left": "Più fredda",
-  "slider.t.right": "Più calda",
-  "slider.q.left": "Più verde",
-  "slider.q.right": "Più magenta",
-  "slider.reset": "Ripristina controlli",
+  "slider.title": "Se non sei soddisfatto completamente della tua scelta, puoi regolare la temperatura colore.",
+  "slider.cct.left": "Più fredda",
+  "slider.cct.right": "Più calda",
+  "slider.cct.value": "{cct} K",
+  "slider.reset": "Ripristina controllo",
   "done.heading": "Grazie per aver partecipato.",
   "done.body": "Le risposte sono state salvate. Puoi chiudere questa pagina."
 }

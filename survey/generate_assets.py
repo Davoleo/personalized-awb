@@ -44,8 +44,6 @@ VARIANTS: list[tuple[str, WBAlgorithm]] = [
     ("illu_map_mean", WBAlgorithm.ILLU_MAP_MEAN),
     ("local_blend", WBAlgorithm.LOCAL_ILLU),
     ("gt", WBAlgorithm.DISABLED),
-    ("illuminant1", WBAlgorithm.ILLUMINANT1),
-    ("illuminant2", WBAlgorithm.ILLUMINANT2),
 ]
 
 CFG = lambda wb: RenderConfig(backend="manual", local_mode="blend", space="srgb", raw_root=None, wb_algorithm=wb)

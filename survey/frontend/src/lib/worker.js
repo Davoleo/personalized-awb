@@ -80,7 +80,7 @@ async function onLoad(msg) {
 function postFrame(cct) {
     const { width, height, linear, meta, hsm, alpha, variant, token } = current;
     const data = renderFrame({ meta, hsm, linear, variant, alpha, cct, width, height });
-    postMessage({ type: 'frame', token, data }, [data.buffer]);
+    postMessage({ type: 'frame', token, cct, data }, [data.buffer]);
 }
 
 self.onmessage = async (e) => {

@@ -49,10 +49,17 @@ export function progress() {
     return { done: session.answered.length, total: allSteps().length }
 }
 
+export function getSample(sampleId) {
+    return session.manifest.samples.find(sample => sample.id === sampleId)
+}
+
+export function getVariant(sampleId, variantId) {
+    const sample = getSample(sampleId)
+    return sample.variants.find(variant => variant.id === variantId)
+}
+
 export function variantUrl(sampleId, variantId) {
-    const sample = session.manifest.samples.find(sample => sample.id === sampleId)
-    const variant = sample.variants.find(variant => variant.id === variantId)
-    return `/assets/${variant.path}`
+    return `/assets/${getVariant(sampleId, variantId).path}`
 }
 
 
@@ -113,8 +120,7 @@ export async function submitStep({ questionIndex, chosen, responseTimeMs, adjust
         participant_id: id,
         question_index: questionIndex,
         base_variant: chosen,
-        final_t: adjustment.t,
-        final_q: adjustment.q,
+        final_cct: adjustment.cct,
         confirmed_as_is: adjustment.confirmedAsIs,
     });
 

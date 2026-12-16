@@ -16,20 +16,9 @@ CREATE TABLE IF NOT EXISTS trials (
     trial_index         INTEGER NOT NULL,
     sample_id           TEXT NOT NULL,
     chosen_variant      TEXT NOT NULL,  -- variant id = algorithm id
+    final_cct           REAL NOT NULL,
+    confirmed_as_is     INTEGER NOT NULL,
     response_time_ms    INTEGER NOT NULL,
     created_at          TEXT NOT NULL,
     UNIQUE (participant_id, trial_index)
 );
-
-CREATE TABLE IF NOT EXISTS adjustments (
-    id                  INTEGER PRIMARY KEY,
-    participant_id      TEXT NOT NULL REFERENCES participants(id),
-    trial_index         INTEGER NOT NULL,
-    sample_id           TEXT NOT NULL,
-    base_variant        TEXT NOT NULL,
-    final_t             REAL NOT NULL,
-    final_q             REAL NOT NULL,
-    confirmed_as_is     INTEGER NOT NULL,
-    created_at          TEXT NOT NULL,
-    UNIQUE (participant_id, trial_index)
-)

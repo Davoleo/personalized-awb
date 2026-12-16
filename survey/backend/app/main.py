@@ -19,7 +19,6 @@ from app.schemas import (
     Participant,
     ParticipantState,
     QuestionKey,
-    UserAdjustment,
 )
 
 # survey/assets to hold manifest.json and exported images
@@ -95,40 +94,19 @@ def submit_answer(body: Answer):
         if body.chosen_variant not in trial_json["variant_order"]:
             raise HTTPException(422, "chosen_variant was not shown in this trial")
         # upsert: resubmit = replace
-        conn.execute("""INSERT INTO trials 
-            (participant_id, trial_index, sample_id, chosen_variant, response_time_ms, created_at)
-            VALUES (?,?,?,?,?,?)
+        conn.execute("""INSERT INTO trials
+            (participant_id, trial_index, sample_id, chosen_variant, final_cct, confirmed_as_is, response_time_ms, created_at)
+            VALUES (?,?,?,?,?,?,?,?)
             ON CONFLICT (participant_id, trial_index) DO UPDATE SET
                      chosen_variant=excluded.chosen_variant,
+                     final_cct=excluded.final_cct,
+                     confirmed_as_is=excluded.confirmed_as_is,
                      response_time_ms=excluded.response_time_ms,
                      created_at=excluded.created_at""",
              (
                  body.participant_id, body.question_index, trial_json["sample_id"],
-                 body.chosen_variant, body.response_time_ms, now()
+                 body.chosen_variant, body.final_cct, int(body.confirmed_as_is), body.response_time_ms, now()
              )
-        )
-    return {"ok": True}
-
-@app.post("/api/adjustments", status_code=201)
-def submit_adjustment(body: UserAdjustment):
-    with get_conn() as conn:
-        row = get_participant_row(conn, body.participant_id)
-        trial = find_trial(row, body.question_index)
-        if body.base_variant not in trial["variant_order"]:
-            raise HTTPException(422, "submitted variant was not shown in this trial")
-        conn.execute("""INSERT INTO adjustments
-                     (participant_id, trial_index, sample_id, base_variant, final_t, final_q, confirmed_as_is, created_at)
-                     VALUES (?,?,?,?,?,?,?,?)
-                     ON CONFLICT (participant_id, trial_index) DO UPDATE SET
-                        base_variant=excluded.base_variant,
-                        final_t=excluded.final_t,
-                        final_q=excluded.final_q,
-                        confirmed_as_is=excluded.confirmed_as_is,
-                        created_at=excluded.created_at""",
-                     (
-                         body.participant_id, body.question_index, trial["sample_id"],
-                         body.base_variant, body.final_t, body.final_q, int(body.confirmed_as_is), now()
-                     )
         )
     return {"ok": True}
 

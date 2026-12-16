@@ -30,12 +30,5 @@ class Answer(BaseModel):
     question_index: int
     chosen_variant: str
     response_time_ms: int = Field(ge=0)
-
-class UserAdjustment(BaseModel):
-    participant_id: str
-    question_index: int
-    base_variant: str   # variant the adjustment was applied on.
-    final_t: float = Field(ge=-1, le=1)
-    final_q: float = Field(ge=-1, le=1)
-    #panel_touched: bool
+    final_cct: float = Field(gt=0)
     confirmed_as_is: bool = False

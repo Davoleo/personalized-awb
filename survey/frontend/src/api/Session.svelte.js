@@ -115,11 +115,6 @@ export async function submitStep({ questionIndex, chosen, responseTimeMs, adjust
         question_index: questionIndex,
         chosen_variant: chosen,
         response_time_ms: responseTimeMs,
-    });
-    await api.submitAdjustment({
-        participant_id: id,
-        question_index: questionIndex,
-        base_variant: chosen,
         final_cct: adjustment.cct,
         confirmed_as_is: adjustment.confirmedAsIs,
     });

@@ -22,6 +22,5 @@ export const api = {
     createParticipant: body => post('/api/participants', body),
     getParticipant: id => get(`/api/participants/${id}`),
     submitTrial: body => post('/api/trials', body),
-    submitAdjustment: body => post('/api/adjustments', body),
     finish: id => post(`/api/participants/${id}/finish`)
 }

@@ -9,16 +9,15 @@
     let loaded = $state(false);
     let drawnCct = $state(null);
 
-    const isStatic = $derived(variant.id === 'gt');
-    const staticUrl = $derived(isStatic ? `/assets/${variant.path}` : null);
     // spinner shows until the canvas is displaying the requested CCT (covers initial
     // load + every re-render, and stays lit while a queued render is still landing).
-    const rendering = $derived(!isStatic && (!loaded || cct !== drawnCct));
+    const rendering = $derived(!loaded || cct !== drawnCct);
 
     // non-rendering bookkeeping (plain lets, captured by the message closure)
     let canvasEl;
     let myToken = 0;
     let rafId = null;
+    let inFlight = false;
 
     function attachCanvas(node) {
         canvasEl = node;
@@ -31,10 +30,12 @@
     }
 
     function scheduleRender() {
-        if (!loaded) return;
+        if (!loaded || inFlight) return;
         if (rafId != null) return;
         rafId = requestAnimationFrame(() => {
             rafId = null;
+            if (!loaded || inFlight) return;
+            inFlight = true;
             render(cct); // read the latest slider value at frame time (rAF coalescing)
         });
     }
@@ -45,8 +46,11 @@
             loaded = true;
             scheduleRender();
         } else if (msg.type === 'frame') {
+            inFlight = false;
             drawFrame(msg.data, msg.cct);
+            if (cct !== msg.cct) scheduleRender(); // user moved mid-render: chase the latest
         } else if (msg.type === 'error') {
+            inFlight = false;
             error = msg.message;
         }
     }
@@ -58,34 +62,29 @@
         const v = variant;
         loaded = false;
         drawnCct = null;
+        inFlight = false; // drop any in-flight render from the previous variant
         myToken = 0; // invalidate any in-flight frames from the previous variant
-        if (v.id === 'gt') return;
         myToken = loadSample(sample, v);
     });
 
     // react to slider changes.
     $effect(() => {
         cct; // track
-        if (variant.id === 'gt') return;
         scheduleRender();
     });
 </script>
 
-{#if isStatic}
-    <img src={staticUrl} class="fit-horizontal" alt="" />
-{:else}
-    <div class="preview">
-        <canvas use:attachCanvas width={sample.width} height={sample.height} class="fit-horizontal"></canvas>
-        {#if rendering}
-            <div class="overlay">
-                <span class="badge">
-                    <span class="spinner" aria-hidden="true"></span>
-                    {t('common.rendering')}
-                </span>
-            </div>
-        {/if}
-    </div>
-{/if}
+<div class="preview">
+    <canvas use:attachCanvas width={sample.width} height={sample.height} class="fit-horizontal"></canvas>
+    {#if rendering}
+        <div class="overlay">
+            <span class="badge">
+                <span class="spinner" aria-hidden="true"></span>
+                {t('common.rendering')}
+            </span>
+        </div>
+    {/if}
+</div>
 {#if error}<p class="error">{error}</p>{/if}
 
 <style>

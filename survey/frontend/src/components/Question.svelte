@@ -34,10 +34,9 @@
     const cct0 = $derived(selectedVariant?.cct0 ?? 0);
     const cctMin = $derived(Math.max(cct0-3000, 2000))
     const cctMax = $derived(Math.min(cct0+3000, 10000))
-    const canAdjust = $derived(selectedVariant ? selectedVariant.id !== 'gt' : false);
     // 0.5 K tolerance: the slider snaps to 20 K steps, so a real move is >= 20 K;
     // ignoring <0.5 K guards against float drift when dragging back to the center.
-    const adjusted = $derived(canAdjust && Math.abs(valueCct - cct0) >= 0.5);
+    const adjusted = $derived(selectedVariant ? Math.abs(valueCct - cct0) >= 0.5 : false);
 
     function pick(id) {
         if (id === selected) return;
@@ -73,7 +72,7 @@
         <Preview sample={sample} variant={selectedVariant} cct={valueCct} />
     {/if}
 
-    {#if selectedVariant && canAdjust}
+    {#if selectedVariant}
         <SliderPanel bind:valueCct min={cctMin} max={cctMax} resetCct={cct0} />
     {/if}
 

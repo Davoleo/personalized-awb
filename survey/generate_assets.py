@@ -4,7 +4,7 @@ Rebuilds survey/assets/ from data/sony with the current pipeline, exactly the
 main.py flow: estimate_illuminant -> render_manual -> finalize.
 
 Per sample Place{i}_12.png (i = 0..4) writes into survey/assets/img/Place{i:04d}/:
-    {variant}.png   one per variant (7 total, incl. gt = no white balance)
+    {variant}.png   one per variant (7 total, incl. noop = no white balance)
     linear.f32.bin  Float32Array of the linear camera RGB image (H*W*3 floats)
     meta.json       pipeline matrices / exposure fields needed by the TS port
     maps.json       ProfileHueSatMap tables (shape [V,H,S,3])
@@ -35,7 +35,7 @@ DATA_ROOT = PROJECT / "data" / "sony"
 ASSETS = PROJECT / "survey" / "assets"
 IMG_DIR = ASSETS / "img"
 
-PLACES = [0, 1, 2, 3, 4]
+PLACES = list(range(1317))
 
 # (manifest id, WB algorithm) - same order as the previous manifest
 VARIANTS: list[tuple[str, WBAlgorithm]] = [
@@ -43,7 +43,7 @@ VARIANTS: list[tuple[str, WBAlgorithm]] = [
     ("grey_world", WBAlgorithm.GREY_WORLD),
     ("illu_map_mean", WBAlgorithm.ILLU_MAP_MEAN),
     ("local_blend", WBAlgorithm.LOCAL_ILLU),
-    ("gt", WBAlgorithm.DISABLED),
+    ("noop", WBAlgorithm.DISABLED),
 ]
 
 CFG = lambda wb: RenderConfig(backend="manual", local_mode="blend", space="srgb", raw_root=None, wb_algorithm=wb)

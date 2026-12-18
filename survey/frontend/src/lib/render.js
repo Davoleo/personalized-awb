@@ -3,9 +3,11 @@
 //   estimate_illuminant  ->  render_manual  ->  finalize        (see survey/generate_assets.py)
 //   run_interactive_manual's frame(cct) closures                 (see src/interactive_session.py)
 //
-// render_manual (global, non-DISABLED):
+// render_manual (global):
 //   balanced = x * ill2gains(illuminant)          (float64: x is float32, ill2gains is float64)
 //   convert_to_ciexyz(balanced, meta, ill):        fm(cct') @ balanced  ->  HSM  ->  XYZ
+// render_manual (DISABLED = "noop"): same as global, but balanced is also scaled by the
+//   D65 reference gains (1 / (color_matrix_2 @ D65)) before the forward matrix.
 // render_manual (local, blend):
 //   out = zeros_like(x)                            (float32)
 //   for each light k: out += alpha[...,k] * convert_to_ciexyz(x * ill2gains(color_k), meta, color_k)
@@ -24,6 +26,7 @@ import {
     ill2gains,
     interpolateCcm,
     cctInterpolator,
+    matVec,
 } from './cct.js';
 import {
     XYZ_TO_PROPHOTO,
@@ -43,6 +46,19 @@ const Q20 = PROPHOTO_TO_XYZ[2][0], Q21 = PROPHOTO_TO_XYZ[2][1], Q22 = PROPHOTO_T
 
 const clip01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
 const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
+
+const D65_XYZ = [0.95047, 1.0, 1.08883];
+
+/**
+ * DISABLED ("noop") reference gains, mirroring render_manual.reference_gains:
+ *   1 / (interpolate_ccm(6500, cm1, cm2) @ D65)
+ * Since cct_interpolator(6500) == 0, interpolate_ccm(6500, cm1, cm2) == color_matrix_2.
+ */
+function referenceGains(meta) {
+    const cm = interpolateCcm(6500, meta.colorMatrix1, meta.colorMatrix2);
+    const neutral = matVec(cm, D65_XYZ);
+    return [1 / neutral[0], 1 / neutral[1], 1 / neutral[2]];
+}
 
 /**
  * finalize() for space='srgb', non-DISABLED: exposure -> XYZ(D50) -> sRGB (Bradford + EOTF) -> uint8.
@@ -70,9 +86,11 @@ function finalize(xyz, width, height, ev, roundExposure) {
 
 /**
  * Global path: `ill = color * (cct_to_illuminant(meta, cct) / base)`, then the full
- * forward-matrix + HSM chain. Returns RGBA Uint8ClampedArray (width*height*4).
+ * forward-matrix + HSM chain. `refGains` is an optional extra per-channel multiplier
+ * applied to the balanced image (used by the "noop" variant's D65 reference gains).
+ * Returns RGBA Uint8ClampedArray (width*height*4).
  */
-export function renderGlobal({ meta, hsm, linear, color, base, cct, ev, width, height }) {
+export function renderGlobal({ meta, hsm, linear, color, base, cct, ev, width, height, refGains = [1, 1, 1] }) {
     const n = width * height;
 
     const target = cctToIlluminant(meta, cct);
@@ -82,7 +100,9 @@ export function renderGlobal({ meta, hsm, linear, color, base, cct, ev, width, h
         color[2] * (target[2] / base[2]),
     ];
     const gains = ill2gains(ill);
-    const gr = gains[0], gg = gains[1], gb = gains[2];
+    const gr = gains[0] * refGains[0];
+    const gg = gains[1] * refGains[1];
+    const gb = gains[2] * refGains[2];
 
     const cctPrime = approximateCct(meta, ill);
     const fm = interpolateCcm(cctPrime, meta.forwardMatrix1, meta.forwardMatrix2);
@@ -200,7 +220,6 @@ export function renderLocal({ meta, hsm, linear, colors, ccts, baseIlls, cct0, a
  * Dispatch on the variant. `variant` is a manifest variant object:
  *   { id, est_colors, ccts, base_ills, cct0, alpha? }
  * `alpha` (Float32Array width*height*K) must be provided for local_blend.
- * The `gt` variant is static (DISABLED / dcraw path) and is not rendered here.
  */
 export function renderFrame({ meta, hsm, linear, variant, alpha, cct, width, height }) {
     const ev = meta.baselineExposure;
@@ -214,11 +233,11 @@ export function renderFrame({ meta, hsm, linear, variant, alpha, cct, width, hei
             cct0: variant.cct0,
         });
     }
-    if (variant.id === 'gt') {
-        throw new Error('renderFrame: the "gt" variant is static and not rendered by the worker');
-    }
+    // white_patch / grey_world / illu_map_mean / noop all use the global forward-matrix
+    // path; "noop" additionally applies the D65 reference gains (render_manual DISABLED).
+    const refGains = variant.id === 'noop' ? referenceGains(meta) : [1, 1, 1];
     return renderGlobal({
-        meta, hsm, linear, cct, ev, width, height,
+        meta, hsm, linear, cct, ev, width, height, refGains,
         color: variant.est_colors[0],
         base: variant.base_ills[0],
     });

@@ -1,19 +1,25 @@
 <script>
     import { t } from '../i18n/i18n.svelte.js';
-    import { session, currentStep, progress, variantUrl } from "../api/Session.svelte.js";
+    import { session, currentStep, progress, variantUrl, getSample } from "../api/Session.svelte.js";
+    import { prefetchSample } from "../lib/awbClient.js";
     import Question from "../components/Question.svelte";
 
     const step = $derived(currentStep());
     const counts = $derived(progress())
 
-    //preload next trial
+    // preload next trial + prefetch worker buffers for current & next samples
     $effect(() => {
         if (!step) return;
+
+        // current sample: warm so the first selection this question is instant
+        prefetchSample(getSample(step.sample_id));
+
         const next = session.plan[step.question_index + 1];
         if (!next) return;
         for (const id of next.variant_order) {
             new Image().src = variantUrl(next.sample_id, id)
         }
+        prefetchSample(getSample(next.sample_id));
     });
 </script>
 

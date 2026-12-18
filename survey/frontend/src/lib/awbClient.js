@@ -59,6 +59,26 @@ export function loadSample(sample, variant) {
     return t;
 }
 
+/**
+ * Best-effort warm of the worker's per-sample caches for an upcoming sample (fetches the
+ * heavy buffers without setting `current` or rendering). Reading only primitive fields, so
+ * no proxy leak. Prefetching alpha too avoids revealing which variant the user will pick.
+ */
+export function prefetchSample(sample) {
+    const localBlend = sample.variants.find((v) => v.id === 'local_blend');
+    ensureWorker().postMessage({
+        type: 'prefetch',
+        sampleId: sample.id,
+        width: sample.width,
+        height: sample.height,
+        linearUrl: assetUrl(sample.linear),
+        metaUrl: assetUrl(sample.meta),
+        mapsUrl: assetUrl(sample.maps),
+        alphaUrl: localBlend?.alpha ? assetUrl(localBlend.alpha) : null,
+        alphaCount: localBlend ? sample.width * sample.height * localBlend.est_colors.length : null,
+    });
+}
+
 /** Request a re-render of the current context at the given CCT. */
 export function render(cct) {
     ensureWorker().postMessage({ type: 'render', cct });
